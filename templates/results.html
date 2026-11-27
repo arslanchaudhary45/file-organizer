@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Results &mdash; {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">{% if result.dry_run %}Would move{% else %}Moved{% endif %}</div><div class="value">{{ result.moved }}</div></div>
+  <div class="stat"><div class="label">Already organized</div><div class="value">{{ result.skipped }}</div></div>
+  <div class="stat"><div class="label">Mode</div><div class="value">{% if result.dry_run %}Dry run{% else %}Real run{% endif %}</div></div>
+  <div class="stat"><div class="label">Recursive</div><div class="value">{{ 'Yes' if result.recursive else 'No' }}</div></div>
+</div>
+
+<div class="card">
+  <h2>{% if result.dry_run %}Dry-run preview{% else %}Organize results{% endif %}</h2>
+  <p><strong>Directory:</strong> <span class="mono">{{ result.directory }}</span><br>
+  {% if result.mapping %}<strong>Custom mapping:</strong> <span class="mono">{{ result.mapping }}</span><br>{% endif %}
+  <span class="badge {{ 'amber' if result.dry_run else 'green' }}">{{ 'Dry run — nothing was moved' if result.dry_run else 'Files were moved' }}</span></p>
+  {% if result.moves %}
+  <table>
+    <thead>
+      <tr><th>File</th><th>{% if result.dry_run %}Would move to{% else %}Moved to{% endif %}</th></tr>
+    </thead>
+    <tbody>
+      {% for move in result.moves %}
+      <tr>
+        <td class="mono">{{ move.source }}</td>
+        <td class="mono">{{ move.destination }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No files to move. {% if result.skipped %}All {{ result.skipped }} file(s) were already organized.{% endif %}</p>
+  {% endif %}
+  <h3>Full output</h3>
+  <pre class="output">{{ result.output }}</pre>
+  <div class="btn-row">
+    <a class="btn secondary" href="{{ url_for('index') }}">Organize another directory</a>
+    {% if result.dry_run %}
+    <form class="inline" method="post" action="{{ url_for('organize_route') }}">
+      <input type="hidden" name="directory" value="{{ result.directory }}">
+      {% if result.recursive %}<input type="hidden" name="recursive" value="on">{% endif %}
+      <input type="hidden" name="mapping" value="{{ result.mapping }}">
+      <button class="btn" type="submit" data-confirm="Move these files for real?">Run for real</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

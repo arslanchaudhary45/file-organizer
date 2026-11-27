@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Folders</div><div class="value">{{ mapping_rows|length }}</div></div>
+  <div class="stat"><div class="label">Default mapping</div><div class="value">Built in</div></div>
+  <div class="stat"><div class="label">Dry run</div><div class="value">Safe preview</div></div>
+  <div class="stat"><div class="label">Others</div><div class="value">Fallback</div></div>
+</div>
+
+<div class="card">
+  <h2>Organize a directory</h2>
+  <form method="post" action="{{ url_for('organize_route') }}">
+    <div class="field">
+      <label for="directory">Directory</label>
+      <input type="text" id="directory" name="directory" placeholder="/home/user/Downloads (leave empty for the current directory)" value="{{ directory }}">
+      <p class="help">Only point this at a folder you want sorted. Try a dry run first — it changes nothing.</p>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label><input type="checkbox" name="dry_run" {{ 'checked' if dry_run else '' }}> Dry run (preview only, move nothing)</label>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" name="recursive" {{ 'checked' if recursive else '' }}> Recursive (include subfolders)</label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="mapping">Custom mapping (optional)</label>
+      <input type="text" id="mapping" name="mapping" placeholder='e.g. jpg:Photos,pdf:Docs' value="{{ mapping }}">
+      <p class="help">Comma-separated <span class="mono">ext:Folder</span> pairs. A custom entry overrides the default folder for that extension.</p>
+    </div>
+    <button class="btn" type="submit" data-confirm="Organize the files in this directory? Use dry run first if you are unsure.">Organize</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Default extension-to-folder mapping</h2>
+  <table>
+    <thead>
+      <tr><th>Folder</th><th>Extensions</th></tr>
+    </thead>
+    <tbody>
+      {% for folder, extensions in mapping_rows %}
+      <tr>
+        <td><strong>{{ folder }}</strong></td>
+        <td class="mono">{{ extensions }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="help">Name collisions are handled by renaming (<span class="mono">photo (1).jpg</span>, <span class="mono">photo (2).jpg</span>, &hellip;). Running it twice is safe: files already inside an organized folder are skipped.</p>
+</div>
+{% endblock %}
